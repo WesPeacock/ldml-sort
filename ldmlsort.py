@@ -17,14 +17,28 @@ if args.ldml:
     coll = ldmltree.xpath(collxpath)
 stringcoll = stringnorm+"".join(coll)
 if args.debug: print(stringcoll, file=sys.stderr)
+def line_eol(line):
+    if line.endswith('\r\n'): return '\r\n'
+    if line.endswith('\n'): return '\n'
+    if line.endswith('\r'): return '\r'
+    return None
+
+# Read raw bytes so every line ending survives unchanged
 if args.file:
-    with open(args.file, encoding='utf-8', newline='') as f:
-        lines = f.readlines()
+    with open(args.file, 'rb') as f:
+        data = f.read()
 else:
-    lines = sys.stdin.readlines()
+    data = sys.stdin.buffer.read()
+lines = data.decode('utf-8').splitlines(keepends=True)
+
+# If the last line has no line ending, give it the one from the
+# second-to-last line so it sorts and reads as a proper line.
+if lines and line_eol(lines[-1]) is None:
+    eol = line_eol(lines[-2]) if len(lines) >= 2 else '\n'
+    lines[-1] += (eol if eol is not None else '\n')
+
 rbc = icu.RuleBasedCollator(stringcoll)
 lines = sorted(lines, key=rbc.getSortKey)
-sys.stdout.write(''.join(lines))
-sys.stdout.write('\n')
+sys.stdout.buffer.write(''.join(lines).encode('utf-8'))
 
 
