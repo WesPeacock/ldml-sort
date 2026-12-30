@@ -1,16 +1,49 @@
-# LDML-Sort #
+# ldmlsort
 
-This repo contains a Python program to perform a line sort on STDIN using a collating sequence from a Unicode Locale Data Markup Language (LDML) file.
+Sorts lines from a text stream using a collation rule set defined in a Unicode Locale Data Markup Language (LDML) file
 
 If no LDML file is specified, the program sorts using the CLDR Collation Algorithm.
 
 By default, the data is normalized before sorting.
+## Usage
 
-### Setup
+```
+python ldmlsort.py [options] [file]
+```
 
-Here are some instructions for installing the *icu* library that does the heavy lifting:
+### Input
 
-````python
+The sort program reads from STDIN and writes to STDOUT.
+
+- **No `file` argument:** input is read from STDIN (original behaviour).
+- **With a `file` argument:** input is read from that file instead of STDIN.
+
+  ```
+  python ldmlsort.py --ldml rules.xml < input.txt   # STDIN
+  python ldmlsort.py --ldml rules.xml input.txt     # from file
+  ```
+
+  Line endings in a supplied file are preserved as-is.
+
+### Options
+
+| Option       | Description                                                      |
+|--------------|------------------------------------------------------------------|
+| `--ldml FILE`| LDML file containing the `standard` collation rules to use    |
+| `--debug`    | print the collation rules (and input file name) to STDERR        |
+| `--nonorm`   | do not prepend `[normalization on]` to the rules                 |
+| `file`       | optional input file name (default: read from STDIN)              |
+
+### Example
+## Building an executable
+
+Requires PyInstaller, PyICU (`icu`), and `lxml`:
+
+```
+pip install pyinstaller icu lxml
+pyinstaller --clean --noconfirm ldmlsort.spec
+```
+```python
 # Linux: pip install PyICU
 # Windows: From https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyicu download the "wheel" (.whl file) to match
 # the version of Python ("cp37" for Python 3.7, for example) and Windows ("amd64" for 64-bit Windows) you have.
@@ -21,12 +54,11 @@ Those instructions are from the documentation at: https://github.com/silnrsi/col
 
 Additional information about *icu* is available at: https://scriptsource.org/cms/scripts/page.php?item_id=entry_detail&uid=lcepuup9ga
 
-### Bugs
 
-This program is mostly a proof of concept, illustrating simple LDML collation extraction and sorting of STDIN.
 
-I'm not sure it handles line endings properly.
+## Change log
 
-No error handling of the LDML (e.g. more than one *collation*)
-
-No error handling for invalid Unicode data.
+- **File input support:** `ldmlsort.py` now accepts an optional positional
+  `file` argument. When present, the program reads and sorts that file instead
+  of STDIN. The output is still written to STDOUT.
+  
